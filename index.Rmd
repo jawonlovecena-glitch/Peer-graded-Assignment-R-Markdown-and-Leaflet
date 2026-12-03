@@ -1,0 +1,63 @@
+---
+title: "Interactive Map with R Markdown and Leaflet"
+author: "Jawon Marquis Love"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+# Overview
+
+This webpage was created on `r format(Sys.Date(), '%B %d, %Y')` using R Markdown and the leaflet package. The interactive map below highlights major landmarks and universities in Washington, D.C., including clickable markers with custom popups and circle overlays.
+
+## Interactive Map
+```{r}
+library(leaflet)
+
+landmarks <- data.frame(
+  name = c(
+    "The White House",
+    "United States Capitol",
+    "Lincoln Memorial",
+    "Smithsonian National Air and Space Museum",
+    "Johns Hopkins University (DC Campus)"
+  ),
+  lat = c(38.8977, 38.8899, 38.8893, 38.8882, 38.9078),
+  lng = c(-77.0365, -77.0091, -77.0502, -77.0199, -77.0422),
+  category = c("Government", "Government", "Monument", "Museum", "University")
+)
+
+pal <- colorFactor(
+  palette = c("#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd"),
+  domain = landmarks$category
+)
+
+popup_text <- paste0("<b>", landmarks$name, "</b><br>Category: ", landmarks$category)
+
+leaflet(landmarks) %>%
+  addTiles() %>%
+  setView(lng = -77.0300, lat = 38.8950, zoom = 13) %>%
+  addCircleMarkers(
+    lng = ~lng,
+    lat = ~lat,
+    radius = 12,
+    color = ~pal(category),
+    fillOpacity = 0.25,
+    stroke = TRUE,
+    popup = popup_text
+  ) %>%
+  addMarkers(
+    lng = ~lng,
+    lat = ~lat,
+    popup = popup_text
+  ) %>%
+  addLegend(
+    position = "bottomright",
+    pal = pal,
+    values = ~category,
+    title = "Location Type"
+  )
+```
